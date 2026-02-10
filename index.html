@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>San Valentín 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+*{box-sizing:border-box;font-family:Segoe UI}
+
+html,body{
+width:100%;
+height:100%;
+margin:0;
+}
+
+body{
+background:linear-gradient(135deg,#ff4f9a,#ff85b3);
+display:flex;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+color:white;
+}
+
+#stage{text-align:center}
+
+#proposal{
+font-size:clamp(1.3rem,4vw,2rem);
+margin-bottom:25px;
+}
+
+.buttons{
+display:flex;
+gap:25px;
+justify-content:center;
+}
+
+button{
+border:none;
+padding:14px 30px;
+border-radius:20px;
+font-size:18px;
+cursor:pointer;
+transition:.3s;
+}
+
+#yes{background:#ff2f8a;color:white}
+#no{background:#888;color:white}
+
+.popup{
+position:fixed;
+width:12vmin;
+height:14vmin;
+max-width:95px;
+max-height:115px;
+min-width:60px;
+min-height:75px;
+padding:5px;
+border-radius:18px;
+background:linear-gradient(135deg,#ff4d6d,#ff9a9e);
+box-shadow:0 15px 30px rgba(0,0,0,.3);
+opacity:0;
+transform:scale(.3);
+transition:1.3s;
+}
+
+.popup img{
+width:100%;
+height:100%;
+object-fit:cover;
+border-radius:14px;
+}
+
+#letterBox{
+position:fixed;
+inset:0;
+background:#000000cc;
+display:flex;
+justify-content:center;
+align-items:center;
+opacity:0;
+pointer-events:none;
+transition:1s;
+flex-direction:column;
+}
+
+#letterBox.show{
+opacity:1;
+pointer-events:auto;
+}
+
+#letter{
+width:70vw;
+max-width:320px;
+cursor:pointer;
+transition:1s;
+z-index:10;
+}
+
+#paper{
+position:absolute;
+width:95vw;
+max-width:650px;
+opacity:0;
+transition:1.5s;
+pointer-events:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- 🎵 MUSICA -->
+<audio id="music" src="lovesong.mp3" loop></audio>
+
+<div id="stage">
+<div id="proposal">
+
+<div>Amor, desde que llegaste a mi vida todo tiene más sentido.</div>    
+<div>No necesito un día especial para amarte, pero sí quiero aprovechar este para recordarte cuánto significas para mí. 
+¿Quieres ser mi San Valentín y seguir escribiendo esta historia juntos 💖 ?</div>
+
+</div>
+
+<div class="buttons">
+<button id="yes">Sí 💖</button>
+<button id="no">No 😿</button>
+</div>
+</div>
+
+<div id="letterBox">
+<img id="letter">
+<img src="papel.png" id="paper">
+</div>
+
+<script>
+
+const yes=document.getElementById("yes");
+const no=document.getElementById("no");
+const stage=document.getElementById("stage");
+const letterBox=document.getElementById("letterBox");
+const letter=document.getElementById("letter");
+const paper=document.getElementById("paper");
+const music=document.getElementById("music");
+
+/* IMAGENES img2 -> img19 */
+const images=[
+"img2.jpg","img3.jpg","img4.jpg","img5.jpg","img6.jpg",
+"img7.jpg","img8.jpg","img9.jpg","img10.jpg","img12.jpg",
+"img11.jpg","img13.jpg","img14.jpg","img15.jpg","img16.jpg",
+"img17.jpg","img18.jpg","img19.jpg"
+];
+
+let popups=[];
+let yesScale=1;
+let noScale=1;
+
+no.onclick=()=>{
+noScale-=0.15;
+if(noScale<0.3) noScale=0.3;
+no.style.transform=`scale(${noScale})`;
+
+yesScale+=0.15;
+yes.style.transform=`scale(${yesScale})`;
+};
+
+yes.onclick=()=>{
+stage.style.display="none";
+music.play();       // 🎵 inicia música
+drawHeart();
+};
+
+function drawHeart(){
+
+const cx=innerWidth/2;
+const cy=innerHeight/2;
+const scale=Math.min(innerWidth,innerHeight)/38;
+
+images.forEach((src,i)=>{
+
+setTimeout(()=>{
+
+const a=2*Math.PI*i/images.length;
+const x=16*Math.pow(Math.sin(a),3);
+const y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));
+
+const p=document.createElement("div");
+p.className="popup";
+p.style.left=cx+"px";
+p.style.top=cy+"px";
+p.innerHTML=`<img src="${src}">`;
+document.body.appendChild(p);
+popups.push(p);
+
+requestAnimationFrame(()=>{
+p.style.left=cx+x*scale+"px";
+p.style.top=cy+y*scale+"px";
+p.style.opacity=1;
+p.style.transform="scale(1)";
+});
+
+},i*300);
+
+});
+
+/* desaparecer */
+setTimeout(()=>{
+popups.forEach((p,i)=>{
+setTimeout(()=>{
+p.style.opacity=0;
+p.style.transform="scale(.2)";
+setTimeout(()=>p.remove(),700);
+},i*150);
+});
+},images.length*300+2000);
+
+/* mostrar carta */
+setTimeout(()=>{
+letterBox.classList.add("show");
+letter.src="carta.png";
+},images.length*300+images.length*150+3000);
+}
+
+/* ===== SECUENCIA CARTAS ===== */
+
+let step=0;
+
+letter.addEventListener("click",()=>{
+
+step++;
+
+if(step===1){
+letter.src="cartaabi.png";
+}
+
+else if(step===2){
+
+letter.style.opacity=0;
+letter.style.transform="scale(.6)";
+
+setTimeout(()=>{
+letter.style.display="none";
+paper.style.opacity=1;
+},700);
+
+}
+
+});
+
+</script>
+
+</body>
+</html>

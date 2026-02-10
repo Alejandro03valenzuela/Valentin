@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para mi Abita hermosa 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --pink:#ff4d6d;
+  --dark:#6a1a2f;
+}
+
+*{
+  box-sizing:border-box;
+  font-family:'Segoe UI', sans-serif;
+}
+
+body{
+  margin:0;
+  height:100vh;
+  background:linear-gradient(135deg,#ff758c,#ffb3c6);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+.card{
+  background:white;
+  width:min(360px,90vw);
+  padding:45px 35px;
+  border-radius:30px;
+  text-align:center;
+  box-shadow:0 25px 60px rgba(0,0,0,.3);
+  z-index:10;
+  position:relative;
+}
+
+h1{color:var(--pink);}
+.subtitle{color:#666; min-height:60px;}
+.divider{
+  width:60px;height:4px;background:var(--pink);
+  margin:25px auto;border-radius:10px;
+}
+.question{font-size:20px;color:var(--dark);margin-bottom:25px;}
+
+.buttons{
+  display:flex;
+  justify-content:center;
+  gap:18px;
+}
+
+button{
+  border:none;
+  padding:13px 24px;
+  font-size:16px;
+  border-radius:16px;
+  cursor:pointer;
+}
+
+#yes{background:linear-gradient(135deg,#ff4d6d,#ff758c);color:#fff;}
+#no{background:#c0c0c0;color:#fff;}
+
+#finalMessage{
+  margin-top:25px;
+  font-size:17px;
+  font-weight:600;
+  color:var(--pink);
+}
+
+.popup{
+  position:fixed;
+  width:80px;
+  height:100px;
+  padding:5px;
+  border-radius:16px;
+  background:linear-gradient(135deg,#ff4d6d,#ff9a9e);
+  box-shadow:0 15px 30px rgba(0,0,0,.3);
+  z-index:9999;
+  opacity:0;
+  transform:scale(.6);
+  transition:all 1.4s ease;
+}
+
+.popup img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:12px;
+}
+
+.heart{
+  position:fixed;
+  bottom:-20px;
+  font-size:22px;
+  animation:float 5s linear forwards;
+}
+
+@keyframes float{
+  to{transform:translateY(-120vh);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h1>Hola, Mi amor 💕</h1>
+<p class="subtitle" id="typing"></p>
+<div class="divider"></div>
+<div class="question">¿Quieres ser mi San Valentín? 🌹</div>
+
+<div class="buttons">
+<button id="yes">Sí 💖</button>
+<button id="no">No 😿</button>
+</div>
+
+<div id="finalMessage"></div>
+</div>
+
+<script>
+
+const text="Desde que llegaste a mi vida, todo es más bonito, más tranquilo y más real. Gracias por existir 🤍";
+let t=0;
+const typing=document.getElementById("typing");
+(function type(){
+if(t<text.length){
+typing.textContent+=text.charAt(t++);
+setTimeout(type,40);
+}
+})();
+
+/* ❤️ IMG11 CENTRAL */
+const centerImage="img11.jpg";
+
+/* RESTO SIN IMG12 */
+const images=[
+"img4.jpg","img5.jpg","img6.jpg",
+"img7.jpg","img8.jpg","img3.jpg","img10.jpg",
+"img13.jpg","img14.jpg","img15.jpg",
+"img16.jpg","img17.jpg","img18.jpg","img19.jpg"
+];
+
+const yes=document.getElementById("yes");
+const no=document.getElementById("no");
+const msg=document.getElementById("finalMessage");
+
+let popups=[];
+
+yes.onclick=()=>{
+msg.textContent="Por más momentos a tu lado mi pequeñita de ojos hermosos 💖";
+drawHeart();
+celebrate();
+};
+
+no.onmouseover=()=>{
+no.style.transform=`translate(${Math.random()*160-80}px,${Math.random()*160-80}px)`;
+/* 🛑 POPUP ERROR */
+no.onclick=()=>{
+
+const error=document.createElement("div");
+error.className="popup";
+error.style.width="160px";
+error.style.height="190px";
+error.style.left="50%";
+error.style.top="50%";
+error.style.transform="translate(-50%,-50%) scale(.6)";
+
+error.innerHTML=`
+<div style="color:white;font-size:14px;text-align:center;margin-bottom:6px;">
+Error, vuelva a intentar
+</div>
+<img src="img21.jpg">
+`;
+
+document.body.appendChild(error);
+
+requestAnimationFrame(()=>{
+error.style.opacity=1;
+error.style.transform="translate(-50%,-50%) scale(1)";
+});
+
+/* 4 segundos */
+setTimeout(()=>{
+error.style.opacity=0;
+error.style.transform="translate(-50%,-50%) scale(.4)";
+setTimeout(()=>error.remove(),800);
+},4000);
+
+};
+
+};
+
+function drawHeart(){
+
+const cx=innerWidth/2;
+
+/* MÁS ABAJO */
+const cy=innerHeight/2+40;
+
+/* CORAZÓN MÁS CERRADO */
+const scale=Math.min(innerWidth,innerHeight)/45;
+
+/* FOTO CENTRAL */
+const center=document.createElement("div");
+center.className="popup";
+center.style.left=cx+"px";
+center.style.top=cy+"px";
+center.innerHTML=`<img src="${centerImage}">`;
+document.body.appendChild(center);
+
+requestAnimationFrame(()=>{
+center.style.opacity=1;
+center.style.transform="scale(1)";
+});
+
+popups.push(center);
+
+/* CORAZÓN */
+images.forEach((src,i)=>{
+setTimeout(()=>{
+
+const a=2*Math.PI*i/images.length;
+
+const x=16*Math.pow(Math.sin(a),3);
+const y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));
+
+const p=document.createElement("div");
+p.className="popup";
+p.style.left=cx+"px";
+p.style.top=cy+"px";
+p.innerHTML=`<img src="${src}">`;
+document.body.appendChild(p);
+popups.push(p);
+
+requestAnimationFrame(()=>{
+p.style.left=cx+x*scale+"px";
+p.style.top=cy+y*scale+"px";
+p.style.opacity=1;
+p.style.transform="scale(1)";
+});
+
+},i*350+800);
+});
+
+/* DESAPARECER */
+setTimeout(()=>{
+popups.forEach((p,i)=>{
+setTimeout(()=>{
+p.style.opacity=0;
+p.style.transform="scale(.3)";
+setTimeout(()=>p.remove(),800);
+},i*200);
+});
+popups=[];
+},9000);
+}
+
+function celebrate(){
+for(let i=0;i<25;i++){
+const h=document.createElement("div");
+h.className="heart";
+h.innerText="💖";
+h.style.left=Math.random()*100+"vw";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),5000);
+}
+}
+
+</script>
+
+</body>
+</html>
